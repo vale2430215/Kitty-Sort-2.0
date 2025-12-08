@@ -1,13 +1,13 @@
 /* ============================================
-   KITTY SORT 2.0 - LÓGICA DE VISUALIZACIÓN
+   PIKACHU SORT - LÓGICA CON GIF SUPPORT
    ============================================ */
 
 const state = {
     array: [],
-    kittens: [],
+    pikachus: [],
     isSorting: false,
     speed: 500,
-    speedMode: 'medium', // slow, medium, fast
+    speedMode: 'medium',
     algorithm: 'bubble',
     stats: {
         steps: 0,
@@ -23,6 +23,7 @@ const sizeInput = document.getElementById('array-size');
 const speedSlider = document.getElementById('speed-slider');
 const speedLabel = document.getElementById('speed-label');
 const algoSelect = document.getElementById('algorithm-select');
+const pokeballThumb = document.getElementById('pokeball-thumb');
 
 // Stats DOM
 const domSteps = document.getElementById('stat-steps');
@@ -32,30 +33,66 @@ const domSwaps = document.getElementById('stat-swaps');
 // Pseudocódigos
 const pseudocodes = {
     bubble: [
-        "Repetir hasta ordenar:",
-        "  Para cada par (j, j+1):",
-        "    Si arr[j] > arr[j+1]:",
-        "      Intercambiar(j, j+1)"
+        'para i desde 0 hasta n-1:',
+        '  para j desde 0 hasta n-i-1:',
+        '    si arr[j] > arr[j+1]:',
+        '      intercambiar(arr[j], arr[j+1])'
     ],
     selection: [
-        "Para i desde 0 a N-1:",
-        "  Mínimo = i",
-        "  Buscar menor en resto array...",
-        "  Si Mínimo != i: Intercambiar"
+        'para i desde 0 hasta n-1:',
+        '  minimo = i',
+        '  para j desde i+1 hasta n:',
+        '    si arr[j] < arr[minimo]:',
+        '      minimo = j',
+        '  intercambiar(arr[i], arr[minimo])'
+    ],
+    insertion: [
+        'para i desde 1 hasta n-1:',
+        '  key = arr[i]',
+        '  j = i - 1',
+        '  mientras j >= 0 y arr[j] > key:',
+        '    arr[j+1] = arr[j]',
+        '    j = j - 1',
+        '  arr[j+1] = key'
+    ],
+    merge: [
+        'dividir array en mitades',
+        'ordenar recursivamente cada mitad',
+        'mezclar las mitades ordenadas',
+        '  comparar elementos',
+        '  insertar el menor en orden'
+    ],
+    quick: [
+        'elegir pivote (último elemento)',
+        'particionar: menores izq, mayores der',
+        '  para cada elemento:',
+        '    si < pivote: mover a izquierda',
+        '  ordenar recursivamente ambos lados'
     ],
     radix: [
-        "Hallar número máximo",
-        "Para cada dígito (exp):",
-        "  Contar frecuencias",
-        "  Mover gatitos a nueva posición"
+        'hallar número máximo',
+        'para cada dígito (exp):',
+        '  contar frecuencias',
+        '  mover elementos a nueva posición'
     ]
 };
 
-// --- CONFIGURACIÓN ---
+// Configuración de GIFs
+const gifStates = {
+    normal: 'picachu.gif',
+    movingLeft: 'picachu-movimiento.gif',
+    movingRight: 'picachu-movimiento.gif',
+    sitting: 'picachu.gif'
+};
+
+// ============================================
+//  INICIALIZACIÓN
+// ============================================
 
 function init() {
     updatePseudocode();
     generateArray();
+    updatePokeballPosition();
     
     document.getElementById('generate-btn').addEventListener('click', generateArray);
     document.getElementById('execute-btn').addEventListener('click', startSort);
@@ -64,13 +101,32 @@ function init() {
     speedSlider.addEventListener('input', (e) => {
         const val = parseInt(e.target.value);
         if (val === 1) { 
-            state.speed = 1000; state.speedMode = 'slow'; speedLabel.textContent = "Lento"; 
+            state.speed = 1000;
+            state.speedMode = 'slow';
+            speedLabel.textContent = "Lento"; 
         } else if (val === 2) { 
-            state.speed = 500; state.speedMode = 'medium'; speedLabel.textContent = "Medio"; 
+            state.speed = 500;
+            state.speedMode = 'medium';
+            speedLabel.textContent = "Medio"; 
         } else { 
-            state.speed = 200; state.speedMode = 'fast'; speedLabel.textContent = "Rápido"; 
+            state.speed = 200;
+            state.speedMode = 'fast';
+            speedLabel.textContent = "Rápido"; 
         }
+        updatePokeballPosition();
     });
+}
+
+// Actualizar posición de la pokébola
+function updatePokeballPosition() {
+    const slider = speedSlider;
+    const pokeball = pokeballThumb;
+    const min = parseInt(slider.min);
+    const max = parseInt(slider.max);
+    const value = parseInt(slider.value);
+    
+    const percentage = ((value - min) / (max - min)) * 100;
+    pokeball.style.left = `calc(${percentage}% - ${18 - (percentage * 0.36)}px)`;
 }
 
 function updateStatsUI() {
@@ -86,7 +142,8 @@ function resetStats() {
 
 function updatePseudocode() {
     state.algorithm = algoSelect.value;
-    codeDisplay.innerHTML = pseudocodes[state.algorithm].map((line, idx) => 
+    const lines = pseudocodes[state.algorithm];
+    codeDisplay.innerHTML = lines.map((line, idx) => 
         `<div class="code-line" id="line-${idx}">${line}</div>`
     ).join('');
 }
@@ -98,12 +155,12 @@ function generateArray() {
     const size = parseInt(sizeInput.value);
     container.innerHTML = '';
     state.array = [];
-    state.kittens = [];
+    state.pikachus = [];
     
     const containerWidth = container.offsetWidth;
-    const kittenWidth = 70;
+    const pikachuWidth = 95;
     const gap = 15;
-    const totalWidth = size * (kittenWidth + gap);
+    const totalWidth = size * (pikachuWidth + gap);
     const startX = (containerWidth - totalWidth) / 2;
 
     for (let i = 0; i < size; i++) {
@@ -112,23 +169,26 @@ function generateArray() {
 
         const wrapper = document.createElement('div');
         wrapper.className = 'kitten-wrapper';
-        wrapper.style.left = `${startX + i * (kittenWidth + gap)}px`;
+        wrapper.style.left = `${startX + i * (pikachuWidth + gap)}px`;
         
+        // IMPORTANTE: Usar img tag para GIFs
         wrapper.innerHTML = `
             <div class="kitten-number">${val}</div>
-            <img src="gato-sentado.gif" class="kitten-img" alt="Gatito">
+            <img src="${gifStates.normal}" class="kitten-img" alt="Pikachu">
         `;
         
         container.appendChild(wrapper);
-        state.kittens.push({
+        state.pikachus.push({
             el: wrapper,
             val: val,
-            x: startX + i * (kittenWidth + gap)
+            x: startX + i * (pikachuWidth + gap)
         });
     }
 }
 
-// --- UTILIDADES ---
+// ============================================
+//  UTILIDADES
+// ============================================
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -140,22 +200,20 @@ async function step(lineIdx) {
     const line = document.getElementById(`line-${lineIdx}`);
     if (line) line.classList.add('active');
     
-    await sleep(state.speed); 
+    await sleep(state.speed / 2);
 }
 
-// --- MOVIMIENTOS E INTELIGENCIA DIRECCIONAL ---
-
-function setDirectionGif(kittenObj, targetX) {
-    const img = kittenObj.el.querySelector('img');
-    const currentX = kittenObj.x;
+// Cambiar GIF según dirección de movimiento
+function setDirectionGif(pikachuObj, targetX) {
+    const img = pikachuObj.el.querySelector('img');
+    const currentX = pikachuObj.x;
     
-    // Aquí es donde se usan los GIFs
     if (targetX > currentX) {
-        img.src = "gato-corriendo-izquierda.gif";
+        img.src = gifStates.movingRight;
     } else if (targetX < currentX) {
-        img.src = "gato-corriendo-izquierda.gif";
+        img.src = gifStates.movingLeft;
     } else {
-        img.src = "gato-sentado.gif";
+        img.src = gifStates.normal;
     }
 }
 
@@ -163,53 +221,176 @@ async function swapVisual(idx1, idx2) {
     state.stats.swaps++;
     updateStatsUI();
 
-    const k1 = state.kittens[idx1];
-    const k2 = state.kittens[idx2];
+    const p1 = state.pikachus[idx1];
+    const p2 = state.pikachus[idx2];
     
-    // 1. Determinar GIFs
-    setDirectionGif(k1, k2.x);
-    setDirectionGif(k2, k1.x);
+    // Cambiar GIFs según dirección
+    setDirectionGif(p1, p2.x);
+    setDirectionGif(p2, p1.x);
     
-    k1.el.classList.add('moving');
-    k2.el.classList.add('moving');
+    p1.el.classList.add('moving');
+    p2.el.classList.add('moving');
 
-    // 2. Intercambio de coordenadas
-    const tempX = k1.x;
-    k1.x = k2.x;
-    k2.x = tempX;
+    const tempX = p1.x;
+    p1.x = p2.x;
+    p2.x = tempX;
 
-    // 3. Aplicar CSS
-    k1.el.style.left = `${k1.x}px`;
-    k2.el.style.left = `${k2.x}px`;
+    p1.el.style.left = `${p1.x}px`;
+    p2.el.style.left = `${p2.x}px`;
 
-    await sleep(state.speed + 200); 
+    await sleep(state.speed + 200);
 
-    // 4. Reset
-    k1.el.querySelector('img').src = "gato-sentado.gif";
-    k2.el.querySelector('img').src = "gato-sentado.gif";
-    k1.el.classList.remove('moving');
-    k2.el.classList.remove('moving');
+    // Volver a GIF normal
+    p1.el.querySelector('img').src = gifStates.normal;
+    p2.el.querySelector('img').src = gifStates.normal;
+    p1.el.classList.remove('moving');
+    p2.el.classList.remove('moving');
 
-    [state.kittens[idx1], state.kittens[idx2]] = [state.kittens[idx2], state.kittens[idx1]];
+    [state.pikachus[idx1], state.pikachus[idx2]] = [state.pikachus[idx2], state.pikachus[idx1]];
 }
 
-async function moveVisualTo(kittenIndex, newX) {
-    const k = state.kittens[kittenIndex];
-    if (Math.abs(k.x - newX) < 1) return; 
+async function moveVisualTo(pikachuIndex, newX) {
+    const p = state.pikachus[pikachuIndex];
+    if (Math.abs(p.x - newX) < 1) return;
 
-    setDirectionGif(k, newX);
-    k.el.classList.add('moving');
-    
-    k.x = newX;
-    k.el.style.left = `${newX}px`;
+    setDirectionGif(p, newX);
+    p.el.classList.add('moving');
+    p.x = newX;
+    p.el.style.left = `${newX}px`;
     
     await sleep(state.speed);
     
-    k.el.querySelector('img').src = "gato-sentado.gif";
-    k.el.classList.remove('moving');
+    p.el.querySelector('img').src = gifStates.normal;
+    p.el.classList.remove('moving');
 }
 
-// --- ALGORITMOS ---
+async function highlightPikachu(idx) {
+    if (idx >= 0 && idx < state.pikachus.length) {
+        state.pikachus[idx].el.classList.add('comparing');
+    }
+}
+
+async function unhighlightPikachu(idx) {
+    if (idx >= 0 && idx < state.pikachus.length) {
+        state.pikachus[idx].el.classList.remove('comparing');
+    }
+}
+
+// ============================================
+//  MODAL DE CONFETTI
+// ============================================
+
+function createConfettiModal() {
+    const modal = document.createElement('div');
+    modal.id = 'success-modal';
+    modal.className = 'modal-overlay';
+    modal.innerHTML = `
+        <div class="modal-content">
+            <canvas id="confetti-canvas"></canvas>
+            <div class="modal-body">
+                <div class="success-icon">🏆</div>
+                <h2 class="modal-title">¡Completado!</h2>
+                <p class="modal-text">¡Los Pikachus están perfectamente ordenados!</p>
+                <div class="modal-stats">
+                    <div class="modal-stat">
+                        <span class="modal-stat-label">Pasos</span>
+                        <span class="modal-stat-value">${state.stats.steps}</span>
+                    </div>
+                    <div class="modal-stat">
+                        <span class="modal-stat-label">Comparaciones</span>
+                        <span class="modal-stat-value">${state.stats.comparisons}</span>
+                    </div>
+                    <div class="modal-stat">
+                        <span class="modal-stat-label">Intercambios</span>
+                        <span class="modal-stat-value">${state.stats.swaps}</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary modal-btn" onclick="closeModal()">
+                    ⚡ ¡Genial!
+                </button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    
+    setTimeout(() => {
+        startConfetti();
+        modal.classList.add('show');
+    }, 100);
+}
+
+function closeModal() {
+    const modal = document.getElementById('success-modal');
+    if (modal) {
+        modal.classList.remove('show');
+        setTimeout(() => modal.remove(), 300);
+    }
+}
+
+function startConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    
+    const confettiPieces = [];
+    const colors = ['#FFDE00', '#FF0000', '#3B4CCA', '#FFCB05', '#B3A125', '#FF6B6B'];
+    
+    class Confetti {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height - canvas.height;
+            this.size = Math.random() * 10 + 5;
+            this.speedY = Math.random() * 3 + 2;
+            this.speedX = Math.random() * 2 - 1;
+            this.color = colors[Math.floor(Math.random() * colors.length)];
+            this.rotation = Math.random() * 360;
+            this.rotationSpeed = Math.random() * 10 - 5;
+        }
+        
+        update() {
+            this.y += this.speedY;
+            this.x += this.speedX;
+            this.rotation += this.rotationSpeed;
+            if (this.y > canvas.height) {
+                this.y = -10;
+                this.x = Math.random() * canvas.width;
+            }
+        }
+        
+        draw() {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.rotation * Math.PI / 180);
+            ctx.fillStyle = this.color;
+            ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+            ctx.restore();
+        }
+    }
+    
+    for (let i = 0; i < 150; i++) {
+        confettiPieces.push(new Confetti());
+    }
+    
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiPieces.forEach(piece => {
+            piece.update();
+            piece.draw();
+        });
+        if (document.getElementById('success-modal')) {
+            requestAnimationFrame(animate);
+        }
+    }
+    
+    animate();
+}
+
+// ============================================
+//  ALGORITMOS
+// ============================================
 
 async function startSort() {
     if (state.isSorting) return;
@@ -217,19 +398,33 @@ async function startSort() {
     document.getElementById('execute-btn').disabled = true;
     document.getElementById('generate-btn').disabled = true;
 
-    document.querySelectorAll('.kitten-wrapper').forEach(el => el.classList.remove('sorted'));
+    document.querySelectorAll('.kitten-wrapper').forEach(el => {
+        el.classList.remove('sorted', 'comparing');
+    });
 
     if (state.algorithm === 'bubble') await bubbleSort();
     else if (state.algorithm === 'selection') await selectionSort();
+    else if (state.algorithm === 'insertion') await insertionSort();
+    else if (state.algorithm === 'merge') await mergeSortWrapper();
+    else if (state.algorithm === 'quick') await quickSortWrapper();
     else if (state.algorithm === 'radix') await radixSort();
 
-    state.kittens.forEach(k => k.el.classList.add('sorted'));
+    state.pikachus.forEach(p => {
+        p.el.classList.add('sorted');
+        p.el.querySelector('img').src = gifStates.sitting;
+    });
+    
     document.querySelectorAll('.code-line').forEach(l => l.classList.remove('active'));
+    
+    await sleep(500);
+    createConfettiModal();
+    
     state.isSorting = false;
     document.getElementById('execute-btn').disabled = false;
     document.getElementById('generate-btn').disabled = false;
 }
 
+// BUBBLE SORT
 async function bubbleSort() {
     const n = state.array.length;
     await step(0);
@@ -241,23 +436,25 @@ async function bubbleSort() {
             state.stats.comparisons++;
             updateStatsUI();
             
-            state.kittens[j].el.classList.add('comparing');
-            state.kittens[j+1].el.classList.add('comparing');
+            await highlightPikachu(j);
+            await highlightPikachu(j + 1);
             await sleep(state.speed);
 
             if (state.array[j] > state.array[j + 1]) {
                 await step(3);
                 let temp = state.array[j];
-                state.array[j] = state.array[j+1];
-                state.array[j+1] = temp;
-                await swapVisual(j, j+1);
+                state.array[j] = state.array[j + 1];
+                state.array[j + 1] = temp;
+                await swapVisual(j, j + 1);
             }
-            state.kittens[j].el.classList.remove('comparing');
-            state.kittens[j+1].el.classList.remove('comparing');
+            
+            await unhighlightPikachu(j);
+            await unhighlightPikachu(j + 1);
         }
     }
 }
 
+// SELECTION SORT
 async function selectionSort() {
     const n = state.array.length;
     await step(0);
@@ -265,75 +462,265 @@ async function selectionSort() {
     for (let i = 0; i < n - 1; i++) {
         await step(1);
         let minIdx = i;
-        state.kittens[i].el.classList.add('comparing'); 
+        await highlightPikachu(i);
 
         await step(2);
         for (let j = i + 1; j < n; j++) {
+            await step(3);
             state.stats.comparisons++;
             updateStatsUI();
-            state.kittens[j].el.classList.add('comparing');
-            await sleep(state.speed / 2); 
+            await highlightPikachu(j);
+            await sleep(state.speed / 2);
             
             if (state.array[j] < state.array[minIdx]) {
-                if(minIdx !== i) state.kittens[minIdx].el.classList.remove('comparing'); 
+                await step(4);
+                if (minIdx !== i) await unhighlightPikachu(minIdx);
                 minIdx = j;
             } else {
-                state.kittens[j].el.classList.remove('comparing');
+                await unhighlightPikachu(j);
             }
         }
-        await step(3);
-
+        
+        await step(5);
         if (minIdx !== i) {
-            await step(3);
             let temp = state.array[i];
             state.array[i] = state.array[minIdx];
             state.array[minIdx] = temp;
             await swapVisual(i, minIdx);
         }
-        state.kittens.forEach(k => k.el.classList.remove('comparing'));
+        state.pikachus.forEach(p => p.el.classList.remove('comparing'));
     }
 }
 
+// INSERTION SORT
+async function insertionSort() {
+    const n = state.array.length;
+    await step(0);
+
+    for (let i = 1; i < n; i++) {
+        await step(1);
+        let key = state.array[i];
+        let keyPikachu = state.pikachus[i];
+        
+        await highlightPikachu(i);
+        await sleep(state.speed);
+        
+        await step(2);
+        let j = i - 1;
+
+        await step(3);
+        while (j >= 0 && state.array[j] > key) {
+            await step(4);
+            state.stats.comparisons++;
+            updateStatsUI();
+            
+            await highlightPikachu(j);
+            await sleep(state.speed / 2);
+
+            await step(5);
+            state.array[j + 1] = state.array[j];
+            state.pikachus[j + 1] = state.pikachus[j];
+            
+            const targetX = state.pikachus[j + 1].x;
+            await moveVisualTo(j, targetX);
+            
+            await unhighlightPikachu(j);
+            j--;
+        }
+        
+        await step(6);
+        state.array[j + 1] = key;
+        state.pikachus[j + 1] = keyPikachu;
+        
+        if (j + 1 !== i) {
+            const containerWidth = container.offsetWidth;
+            const pikachuWidth = 95;
+            const gap = 15;
+            const totalWidth = n * (pikachuWidth + gap);
+            const startX = (containerWidth - totalWidth) / 2;
+            const slotsX = startX + (j + 1) * (pikachuWidth + gap);
+            
+            await moveVisualTo(i, slotsX);
+        }
+        
+        await unhighlightPikachu(i);
+    }
+}
+
+// MERGE SORT
+async function mergeSortWrapper() {
+    await step(0);
+    await mergeSort(0, state.array.length - 1);
+}
+
+async function mergeSort(left, right) {
+    if (left >= right) return;
+    
+    await step(1);
+    const mid = Math.floor((left + right) / 2);
+    
+    for (let i = left; i <= right; i++) {
+        await highlightPikachu(i);
+    }
+    await sleep(state.speed / 2);
+    for (let i = left; i <= right; i++) {
+        await unhighlightPikachu(i);
+    }
+    
+    await mergeSort(left, mid);
+    await mergeSort(mid + 1, right);
+    
+    await step(2);
+    await merge(left, mid, right);
+}
+
+async function merge(left, mid, right) {
+    await step(3);
+    
+    const leftArr = [];
+    const rightArr = [];
+    
+    for (let i = left; i <= mid; i++) {
+        leftArr.push({ val: state.array[i], pikachu: state.pikachus[i] });
+    }
+    for (let i = mid + 1; i <= right; i++) {
+        rightArr.push({ val: state.array[i], pikachu: state.pikachus[i] });
+    }
+    
+    let i = 0, j = 0, k = left;
+    
+    await step(4);
+    while (i < leftArr.length && j < rightArr.length) {
+        state.stats.comparisons++;
+        updateStatsUI();
+        
+        if (leftArr[i].val <= rightArr[j].val) {
+            state.array[k] = leftArr[i].val;
+            state.pikachus[k] = leftArr[i].pikachu;
+            i++;
+        } else {
+            state.array[k] = rightArr[j].val;
+            state.pikachus[k] = rightArr[j].pikachu;
+            j++;
+        }
+        k++;
+    }
+    
+    while (i < leftArr.length) {
+        state.array[k] = leftArr[i].val;
+        state.pikachus[k] = leftArr[i].pikachu;
+        i++; k++;
+    }
+    
+    while (j < rightArr.length) {
+        state.array[k] = rightArr[j].val;
+        state.pikachus[k] = rightArr[j].pikachu;
+        j++; k++;
+    }
+    
+    const containerWidth = container.offsetWidth;
+    const pikachuWidth = 95;
+    const gap = 15;
+    const n = state.array.length;
+    const totalWidth = n * (pikachuWidth + gap);
+    const startX = (containerWidth - totalWidth) / 2;
+    
+    for (let idx = left; idx <= right; idx++) {
+        const targetX = startX + idx * (pikachuWidth + gap);
+        await highlightPikachu(idx);
+        await moveVisualTo(idx, targetX);
+        await unhighlightPikachu(idx);
+    }
+}
+
+// QUICK SORT
+async function quickSortWrapper() {
+    await step(0);
+    await quickSort(0, state.array.length - 1);
+}
+
+async function quickSort(low, high) {
+    if (low < high) {
+        await step(1);
+        const pi = await partition(low, high);
+        await quickSort(low, pi - 1);
+        await quickSort(pi + 1, high);
+    }
+}
+
+async function partition(low, high) {
+    await step(1);
+    const pivot = state.array[high];
+    await highlightPikachu(high);
+    await sleep(state.speed);
+    
+    await step(2);
+    let i = low - 1;
+    
+    await step(3);
+    for (let j = low; j < high; j++) {
+        state.stats.comparisons++;
+        updateStatsUI();
+        await highlightPikachu(j);
+        await sleep(state.speed / 2);
+        
+        if (state.array[j] < pivot) {
+            await step(4);
+            i++;
+            let temp = state.array[i];
+            state.array[i] = state.array[j];
+            state.array[j] = temp;
+            if (i !== j) await swapVisual(i, j);
+        }
+        await unhighlightPikachu(j);
+    }
+    
+    let temp = state.array[i + 1];
+    state.array[i + 1] = state.array[high];
+    state.array[high] = temp;
+    if (i + 1 !== high) await swapVisual(i + 1, high);
+    await unhighlightPikachu(high);
+    return i + 1;
+}
+
+// RADIX SORT
 async function radixSort() {
     let arr = [...state.array];
     let max = Math.max(...arr);
-    const slotsX = state.kittens.map(k => k.x).sort((a,b) => a - b); 
+    const slotsX = state.pikachus.map(p => p.x).sort((a, b) => a - b);
 
     await step(0);
-
     for (let exp = 1; Math.floor(max / exp) > 0; exp *= 10) {
         await step(1);
-        if(state.speedMode === 'medium') await sleep(1000);
+        await sleep(state.speed);
 
         await step(2);
-        let buckets = Array.from({length: 10}, () => []);
+        let buckets = Array.from({ length: 10 }, () => []);
         
-        for(let i = 0; i < state.kittens.length; i++) {
-            let val = state.kittens[i].val;
+        for (let i = 0; i < state.pikachus.length; i++) {
+            let val = state.pikachus[i].val;
             let digit = Math.floor(val / exp) % 10;
-            buckets[digit].push(state.kittens[i]);
-            state.kittens[i].el.classList.add('comparing');
+            buckets[digit].push(state.pikachus[i]);
+            await highlightPikachu(i);
             await sleep(state.speed / 4);
-            state.kittens[i].el.classList.remove('comparing');
+            await unhighlightPikachu(i);
         }
 
         await step(3);
-        let newKittenOrder = [];
-        buckets.forEach(bucket => {
-            bucket.forEach(k => newKittenOrder.push(k));
-        });
+        let newPikachuOrder = [];
+        buckets.forEach(bucket => bucket.forEach(p => newPikachuOrder.push(p)));
 
-        for(let i=0; i < newKittenOrder.length; i++) {
-            const kitten = newKittenOrder[i];
+        for (let i = 0; i < newPikachuOrder.length; i++) {
+            const pikachu = newPikachuOrder[i];
             const targetX = slotsX[i];
-            if(Math.abs(kitten.x - targetX) > 1) {
-                state.stats.steps++; 
+            if (Math.abs(pikachu.x - targetX) > 1) {
+                state.stats.steps++;
                 updateStatsUI();
-                await moveVisualTo(state.kittens.indexOf(kitten), targetX);
+                await moveVisualTo(state.pikachus.indexOf(pikachu), targetX);
             }
         }
-        state.kittens = newKittenOrder;
-        state.array = state.kittens.map(k => k.val);
+        state.pikachus = newPikachuOrder;
+        state.array = state.pikachus.map(p => p.val);
         arr = [...state.array];
     }
 }

@@ -3,84 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kitten Sort 2.0</title>
+    <title>⚡ Pikachu Sort</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <!-- Fondo Animado -->
     <div class="bg-animation"></div>
+    
+    <!-- Pokébolas Flotantes Decorativas -->
+    <div class="pokeballs-bg">
+        <div class="pokeball-float" style="left: 10%; top: 15%; animation-delay: 0s;"></div>
+        <div class="pokeball-float" style="left: 80%; top: 25%; animation-delay: 1s;"></div>
+        <div class="pokeball-float" style="left: 20%; top: 70%; animation-delay: 2s;"></div>
+        <div class="pokeball-float" style="left: 70%; top: 60%; animation-delay: 1.5s;"></div>
+        <div class="pokeball-float" style="left: 45%; top: 10%; animation-delay: 0.5s;"></div>
+        <div class="pokeball-float" style="left: 90%; top: 80%; animation-delay: 2.5s;"></div>
+    </div>
 
     <div class="app-shell">
+        <!-- Header -->
         <header class="main-header">
-            <h1>🐱 Kitty Sort </h1>
-            <p>Visualizador de Algoritmos</p>
+            <h1>⚡ PIKACHU SORT ⚡</h1>
+            <p>¡Visualizador de Algoritmos de Ordenamiento!</p>
         </header>
 
         <main class="main-content">
+            <!-- Panel de Control -->
             <section class="control-panel glass-card float-effect">
                 <div class="control-group">
-                    <label>Algoritmo</label>
+                    <label>🎯 Algoritmo</label>
                     <select id="algorithm-select" class="select-input">
                         <option value="bubble">Bubble Sort</option>
                         <option value="selection">Selection Sort</option>
-                        <option value="radix">Radix Sort (LSD)</option>
+                        <option value="insertion">Insertion Sort</option>
+                        <option value="merge">Merge Sort</option>
+                        <option value="quick">Quick Sort</option>
+                        <option value="radix">Radix Sort</option>
                     </select>
                 </div>
-
+                
                 <div class="control-group">
-                    <label>Gatitos</label>
+                    <label>⚡ Pikachus</label>
                     <input type="number" id="array-size" class="number-input" value="8" min="5" max="15">
                 </div>
-
+                
                 <div class="control-group">
-                    <label>Velocidad: <span id="speed-label" class="highlight-text">Medio</span></label>
-                    <input type="range" id="speed-slider" class="slider-input" min="1" max="3" value="2" step="1">
+                    <label>⚡ Velocidad: <span id="speed-label" class="highlight-text">Medio</span></label>
+                    <div class="speed-slider-container">
+                        <input type="range" id="speed-slider" class="slider-input" min="1" max="3" value="2" step="1">
+                        <img src="Pokebola.png" class="pokeball-slider" id="pokeball-thumb" alt="Pokébola">
+                    </div>
                 </div>
-
+                
                 <div class="control-actions">
-                    <button id="generate-btn" class="btn btn-secondary">🎲 Generar</button>
-                    <button id="execute-btn" class="btn btn-primary">▶ Ordenar</button>
+                    <button id="generate-btn" class="btn btn-secondary">🔄 Generar</button>
+                    <button id="execute-btn" class="btn btn-primary">▶ ¡Ordenar!</button>
                 </div>
             </section>
 
+            <!-- Área de Visualización -->
             <div class="visualization-wrapper">
+                <!-- Pikachus Container -->
                 <section class="visualization-area">
-                    <div id="kitten-container" class="kitten-track">
-                        </div>
+                    <div id="kitten-container" class="kitten-track"></div>
                 </section>
-
+                
+                <!-- Panel de Código -->
                 <aside class="code-panel glass-card">
-                    <div class="code-header"><h3>Pseudocódigo</h3></div>
+                    <div class="code-header-title">
+                        <span class="code-icon">📝</span>
+                        <span>Código del Algoritmo</span>
+                    </div>
                     <div id="code-display" class="code-content"></div>
                 </aside>
             </div>
 
+            <!-- Panel de Estadísticas -->
             <section class="stats-panel glass-card float-effect">
                 <div class="stat-item">
-                    <div class="stat-icon">👣</div>
+                    <div class="stat-icon">✨</div>
                     <div class="stat-info">
                         <span class="stat-label">Pasos</span>
                         <span id="stat-steps" class="stat-value">0</span>
                     </div>
                 </div>
                 <div class="stat-item">
-                    <div class="stat-icon">⚖️</div>
+                    <div class="stat-icon">🌟</div>
                     <div class="stat-info">
                         <span class="stat-label">Comparaciones</span>
                         <span id="stat-comps" class="stat-value">0</span>
                     </div>
                 </div>
                 <div class="stat-item">
-                    <div class="stat-icon">🔄</div>
+                    <div class="stat-icon">💫</div>
                     <div class="stat-info">
                         <span class="stat-label">Intercambios</span>
                         <span id="stat-swaps" class="stat-value">0</span>
                     </div>
                 </div>
             </section>
-
         </main>
     </div>
 
