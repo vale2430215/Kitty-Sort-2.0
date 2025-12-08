@@ -47,27 +47,27 @@ const pseudocodes = {
         '  intercambiar(arr[i], arr[minimo])'
     ],
     insertion: [
-        'para i desde 1 hasta n-1:',
-        '  key = arr[i]',
-        '  j = i - 1',
-        '  mientras j >= 0 y arr[j] > key:',
-        '    arr[j+1] = arr[j]',
-        '    j = j - 1',
-        '  arr[j+1] = key'
+        'para i desde 1 hasta n-1:',           
+        '  key = arr[i] (a insertar)',        
+        '  j = i - 1',                         
+        '  mientras j >= 0 y arr[j] > key:',   
+        '    comparar arr[j] con key',         
+        '    arr[j+1] = arr[j] (desplazar)',   
+        '  arr[j+1] = key (insertar)'          
     ],
     merge: [
-        'dividir array en mitades',
-        'ordenar recursivamente cada mitad',
-        'mezclar las mitades ordenadas',
-        '  comparar elementos',
-        '  insertar el menor en orden'
+        'inicio mergeSort(izq, der)',          
+        '  dividir: medio = (izq + der) / 2',  
+        '  ordenar mitades recursivamente',    
+        '  copiar a arrays temporales',        
+        '  mezclar: insertar menor en orden'   
     ],
     quick: [
-        'elegir pivote (último elemento)',
-        'particionar: menores izq, mayores der',
-        '  para cada elemento:',
-        '    si < pivote: mover a izquierda',
-        '  ordenar recursivamente ambos lados'
+        'inicio quickSort(bajo, alto)',        
+        '  pivote = arr[alto] (partición)',    
+        '  i = bajo - 1',                      
+        '  para j desde bajo hasta alto-1:',   
+        '    si arr[j] < pivote: swap(++i, j)' 
     ],
     radix: [
         'hallar número máximo',
