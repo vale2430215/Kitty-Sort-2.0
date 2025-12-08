@@ -1,5 +1,5 @@
 /* ============================================
-   PIKACHU SORT - LÓGICA CON GIF SUPPORT
+   POKEMON SORT - LÓGICA COMPLETA
    ============================================ */
 
 const state = {
@@ -23,6 +23,7 @@ const sizeInput = document.getElementById('array-size');
 const speedSlider = document.getElementById('speed-slider');
 const speedLabel = document.getElementById('speed-label');
 const algoSelect = document.getElementById('algorithm-select');
+const pokemonSelect = document.getElementById('pokemon-select'); // NUEVO
 const pokeballThumb = document.getElementById('pokeball-thumb');
 
 // Stats DOM
@@ -30,7 +31,49 @@ const domSteps = document.getElementById('stat-steps');
 const domComps = document.getElementById('stat-comps');
 const domSwaps = document.getElementById('stat-swaps');
 
-// Pseudocódigos
+// Configuración de Assets (Imágenes) - NUEVO
+const pokemonAssets = {
+    pikachu: {
+        normal: 'picachu.gif',
+        moving: 'picachu-movimiento.gif',
+        sitting: 'picachu.gif'
+    },
+    bulbasaur: {
+        normal: 'bulbasaur.gif',
+        moving: 'bulbasaur.gif', // Usamos el mismo si no hay variante de caminar
+        sitting: 'bulbasaur.gif'
+    },
+    charmander: {
+        normal: 'charmander.gif',
+        moving: 'charmander.gif',
+        sitting: 'charmander.gif'
+    },
+    cubone: {
+        normal: 'cubone.gif',
+        moving: 'cubone.gif',
+        sitting: 'cubone.gif'
+    },
+    gengar: {
+        normal: 'gengar.gif',
+        moving: 'gengar.gif',
+        sitting: 'gengar.gif'
+    },
+    poliwag: {
+        normal: 'poliwag.gif',
+        moving: 'poliwag.gif',
+        sitting: 'poliwag.gif'
+    }
+};
+
+// Estado actual de los GIFs (Inicializado con Pikachu)
+const gifStates = {
+    normal: pokemonAssets.pikachu.normal,
+    movingLeft: pokemonAssets.pikachu.moving,
+    movingRight: pokemonAssets.pikachu.moving,
+    sitting: pokemonAssets.pikachu.sitting
+};
+
+// Pseudocódigos (CORREGIDOS Y SINCRONIZADOS)
 const pseudocodes = {
     bubble: [
         'para i desde 0 hasta n-1:',
@@ -48,7 +91,7 @@ const pseudocodes = {
     ],
     insertion: [
         'para i desde 1 hasta n-1:',           
-        '  key = arr[i] (a insertar)',        
+        '  key = arr[i] (a insertar)',         
         '  j = i - 1',                         
         '  mientras j >= 0 y arr[j] > key:',   
         '    comparar arr[j] con key',         
@@ -77,14 +120,6 @@ const pseudocodes = {
     ]
 };
 
-// Configuración de GIFs
-const gifStates = {
-    normal: 'picachu.gif',
-    movingLeft: 'picachu-movimiento.gif',
-    movingRight: 'picachu-movimiento.gif',
-    sitting: 'picachu.gif'
-};
-
 // ============================================
 //  INICIALIZACIÓN
 // ============================================
@@ -97,6 +132,11 @@ function init() {
     document.getElementById('generate-btn').addEventListener('click', generateArray);
     document.getElementById('execute-btn').addEventListener('click', startSort);
     algoSelect.addEventListener('change', updatePseudocode);
+    
+    // Nuevo listener para cambio de personaje
+    if(pokemonSelect) {
+        pokemonSelect.addEventListener('change', updateCharacter);
+    }
     
     speedSlider.addEventListener('input', (e) => {
         const val = parseInt(e.target.value);
@@ -117,7 +157,29 @@ function init() {
     });
 }
 
-// Actualizar posición de la pokébola
+// Nueva función para actualizar personaje
+function updateCharacter() {
+    const selected = pokemonSelect.value;
+    const assets = pokemonAssets[selected];
+
+    // Actualizar estados globales
+    gifStates.normal = assets.normal;
+    gifStates.movingLeft = assets.moving;
+    gifStates.movingRight = assets.moving;
+    gifStates.sitting = assets.sitting;
+
+    // Actualizar elementos visuales ya existentes en pantalla
+    document.querySelectorAll('.kitten-img').forEach(img => {
+        const parent = img.closest('.kitten-wrapper');
+        // Si ya terminaron de ordenar, ponerlos sentados/celebrando
+        if (parent && parent.classList.contains('sorted')) {
+            img.src = gifStates.sitting;
+        } else {
+            img.src = gifStates.normal;
+        }
+    });
+}
+
 function updatePokeballPosition() {
     const slider = speedSlider;
     const pokeball = pokeballThumb;
@@ -171,10 +233,10 @@ function generateArray() {
         wrapper.className = 'kitten-wrapper';
         wrapper.style.left = `${startX + i * (pikachuWidth + gap)}px`;
         
-        // IMPORTANTE: Usar img tag para GIFs
+        // Usa el gifStates actual (que depende de la selección)
         wrapper.innerHTML = `
             <div class="kitten-number">${val}</div>
-            <img src="${gifStates.normal}" class="kitten-img" alt="Pikachu">
+            <img src="${gifStates.normal}" class="kitten-img" alt="Pokemon">
         `;
         
         container.appendChild(wrapper);
@@ -290,7 +352,7 @@ function createConfettiModal() {
             <div class="modal-body">
                 <div class="success-icon">🏆</div>
                 <h2 class="modal-title">¡Completado!</h2>
-                <p class="modal-text">¡Los Pikachus están perfectamente ordenados!</p>
+                <p class="modal-text">¡Están perfectamente ordenados!</p>
                 <div class="modal-stats">
                     <div class="modal-stat">
                         <span class="modal-stat-label">Pasos</span>
@@ -389,7 +451,7 @@ function startConfetti() {
 }
 
 // ============================================
-//  ALGORITMOS
+//  ALGORITMOS DE ORDENAMIENTO
 // ============================================
 
 async function startSort() {
@@ -397,6 +459,7 @@ async function startSort() {
     state.isSorting = true;
     document.getElementById('execute-btn').disabled = true;
     document.getElementById('generate-btn').disabled = true;
+    if(pokemonSelect) pokemonSelect.disabled = true;
 
     document.querySelectorAll('.kitten-wrapper').forEach(el => {
         el.classList.remove('sorted', 'comparing');
@@ -422,6 +485,7 @@ async function startSort() {
     state.isSorting = false;
     document.getElementById('execute-btn').disabled = false;
     document.getElementById('generate-btn').disabled = false;
+    if(pokemonSelect) pokemonSelect.disabled = false;
 }
 
 // BUBBLE SORT
@@ -492,32 +556,32 @@ async function selectionSort() {
     }
 }
 
-// INSERTION SORT
+// INSERTION SORT (Corregido)
 async function insertionSort() {
     const n = state.array.length;
-    await step(0);
+    await step(0); // para i...
 
     for (let i = 1; i < n; i++) {
-        await step(1);
+        await step(1); // key = arr[i]
         let key = state.array[i];
         let keyPikachu = state.pikachus[i];
         
         await highlightPikachu(i);
         await sleep(state.speed);
         
-        await step(2);
+        await step(2); // j = i - 1
         let j = i - 1;
 
-        await step(3);
+        await step(3); // while...
         while (j >= 0 && state.array[j] > key) {
-            await step(4);
+            await step(4); // comparar
             state.stats.comparisons++;
             updateStatsUI();
             
             await highlightPikachu(j);
             await sleep(state.speed / 2);
 
-            await step(5);
+            await step(5); // desplazar
             state.array[j + 1] = state.array[j];
             state.pikachus[j + 1] = state.pikachus[j];
             
@@ -528,7 +592,7 @@ async function insertionSort() {
             j--;
         }
         
-        await step(6);
+        await step(6); // insertar
         state.array[j + 1] = key;
         state.pikachus[j + 1] = keyPikachu;
         
@@ -547,16 +611,16 @@ async function insertionSort() {
     }
 }
 
-// MERGE SORT
+// MERGE SORT (Corregido)
 async function mergeSortWrapper() {
-    await step(0);
+    await step(0); // inicio
     await mergeSort(0, state.array.length - 1);
 }
 
 async function mergeSort(left, right) {
     if (left >= right) return;
     
-    await step(1);
+    await step(1); // dividir
     const mid = Math.floor((left + right) / 2);
     
     for (let i = left; i <= right; i++) {
@@ -567,15 +631,16 @@ async function mergeSort(left, right) {
         await unhighlightPikachu(i);
     }
     
+    await step(2); // ordenar recursivamente
     await mergeSort(left, mid);
     await mergeSort(mid + 1, right);
     
-    await step(2);
+    await step(3); // copiar temporales (setup merge)
     await merge(left, mid, right);
 }
 
 async function merge(left, mid, right) {
-    await step(3);
+    // Nota: step(3) se llama antes de entrar aquí en la lógica ajustada
     
     const leftArr = [];
     const rightArr = [];
@@ -589,7 +654,7 @@ async function merge(left, mid, right) {
     
     let i = 0, j = 0, k = left;
     
-    await step(4);
+    await step(4); // mezclar
     while (i < leftArr.length && j < rightArr.length) {
         state.stats.comparisons++;
         updateStatsUI();
@@ -633,31 +698,33 @@ async function merge(left, mid, right) {
     }
 }
 
-// QUICK SORT
+// QUICK SORT (Corregido)
 async function quickSortWrapper() {
-    await step(0);
+    await step(0); // inicio
     await quickSort(0, state.array.length - 1);
 }
 
 async function quickSort(low, high) {
     if (low < high) {
-        await step(1);
+        await step(1); // pivote
         const pi = await partition(low, high);
+        
+        // Llamadas recursivas (implícito en la lógica pero visualmente parte del flujo)
         await quickSort(low, pi - 1);
         await quickSort(pi + 1, high);
     }
 }
 
 async function partition(low, high) {
-    await step(1);
+    // step(1) ya fue llamado arriba para indicar selección de pivote
     const pivot = state.array[high];
     await highlightPikachu(high);
     await sleep(state.speed);
     
-    await step(2);
+    await step(2); // i = bajo - 1
     let i = low - 1;
     
-    await step(3);
+    await step(3); // loop partición
     for (let j = low; j < high; j++) {
         state.stats.comparisons++;
         updateStatsUI();
@@ -665,7 +732,7 @@ async function partition(low, high) {
         await sleep(state.speed / 2);
         
         if (state.array[j] < pivot) {
-            await step(4);
+            await step(4); // swap
             i++;
             let temp = state.array[i];
             state.array[i] = state.array[j];
