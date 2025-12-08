@@ -440,11 +440,6 @@ body {
     to { transform: scale(1.45) translateY(-18px); }
 }
 
-.kitten-wrapper.comparing .kitten-img {
-    transform: scale(1.2);
-    animation: shake 0.3s ease infinite;
-}
-
 @keyframes shake {
     0%, 100% { transform: scale(1.2) rotate(-10deg); }
     50% { transform: scale(1.2) rotate(10deg); }
